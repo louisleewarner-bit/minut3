@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minut3</title>
+<meta name="description" content="Meeting notes, recorded with consent and transcribed on this device.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Minut3">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f3efe6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14130f" media="(prefers-color-scheme: dark)">
+<style>
+:root{
+  --paper:#f3efe6; --card:#fbf9f3; --ink:#1b1a16; --soft:#5d594e; --rule:#d8d2c2;
+  --red:#c8321a; --red-ink:#fff; --ok:#2f6b3c;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --paper:#14130f; --card:#1d1b16; --ink:#ece7da; --soft:#a39d8d; --rule:#37332a; --red:#e2553c; --ok:#7fbf8c; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.45 var(--sans);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:640px;margin:0 auto;padding:0 18px 48px}
+header{max-width:640px;margin:0 auto;padding:18px 18px 10px;display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid var(--ink)}
+.mark{font:700 30px/1 var(--serif);letter-spacing:-.5px;background:none;border:0;color:var(--ink);padding:0;cursor:pointer}
+.mark b{color:var(--red);font-weight:700}
+h1,h2{font-family:var(--serif);font-weight:700;margin:22px 0 8px;letter-spacing:-.2px}
+h1{font-size:26px} h2{font-size:20px}
+p{margin:8px 0}
+.soft{color:var(--soft)} .small{font-size:15px}
+button,.btn{font:600 17px/1.2 var(--sans);min-height:48px;padding:12px 16px;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:3px;cursor:pointer}
+button.primary{background:var(--ink);color:var(--paper)}
+button.go{background:var(--red);border-color:var(--red);color:var(--red-ink);width:100%;font-size:19px;min-height:60px}
+button.link{border:0;min-height:44px;padding:8px 0;text-decoration:underline;text-underline-offset:3px;font-weight:500}
+button.danger{border-color:var(--red);color:var(--red)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.row > button{flex:1 1 140px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input[type=text],select,textarea{width:100%;font:17px/1.4 var(--sans);padding:11px 12px;border:2px solid var(--ink);border-radius:3px;background:var(--card);color:var(--ink)}
+textarea{min-height:180px}
+.check{display:flex;gap:12px;align-items:flex-start;font-weight:500;margin:16px 0;padding:12px;border:2px solid var(--ink);border-radius:3px;background:var(--card)}
+.check input{width:26px;height:26px;flex:none;margin:1px 0 0;accent-color:var(--red)}
+.note-item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:14px 0;min-height:60px;font-weight:500}
+.note-item strong{display:block;font:700 18px/1.25 var(--serif)}
+.note-item span{color:var(--soft);font-size:15px}
+.say{border-left:4px solid var(--red);padding:6px 0 6px 12px;margin:12px 0;font-family:var(--serif);font-size:18px}
+.banner{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--red);padding:10px 12px;margin:14px 0;font-size:15px}
+.timer{font:700 64px/1 var(--serif);font-variant-numeric:tabular-nums;margin:26px 0 6px;letter-spacing:-1px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--red);margin-right:10px;vertical-align:middle;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.dot,.pdot{animation:none}}
+.meter{height:8px;background:var(--rule);margin:10px 0 14px}
+.meter i{display:block;height:100%;width:0;background:var(--ink);transition:width .1s linear}
+.transcript{white-space:pre-wrap;font:17px/1.55 var(--serif);background:var(--card);border:1px solid var(--rule);padding:14px;margin:12px 0;max-height:46vh;overflow:auto}
+.transcript.full{max-height:none}
+.transcript .t{color:var(--soft);font:13px/1 var(--sans);font-variant-numeric:tabular-nums;margin-right:8px}
+.transcript .gap{color:var(--red);font-family:var(--sans);font-size:15px}
+dl{margin:10px 0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}
+dt{color:var(--soft)} dd{margin:0}
+#pocket{position:fixed;inset:0;background:#000;color:#3a3a3a;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
+#pocket.on{display:flex}
+#pocket .ptime{font:400 22px/1 var(--sans);font-variant-numeric:tabular-nums}
+#pocket .pdot{width:8px;height:8px;border-radius:50%;background:#7a1a0c;margin-bottom:14px;animation:pulse 2.4s ease-in-out infinite}
+#pocket .phint{position:absolute;bottom:calc(40px + env(safe-area-inset-bottom));font-size:14px;color:#2c2c2c}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <button class="mark" id="homeBtn" aria-label="Minut3 home">Minut<b>3</b></button>
+  <button class="link" id="settingsBtn">Settings</button>
+</header>
+<main id="app" aria-live="polite"></main>
+<div id="pocket" role="dialog" aria-label="Pocket mode. Recording continues. Press and hold to return.">
+  <div class="pdot"></div>
+  <div class="ptime" id="ptime">00:00</div>
+  <div class="phint" id="phint">Recording. Press and hold to return.</div>
+</div>
+<input type="file" id="filePick" accept="audio/*,.m4a,.wav,.mp3,.webm" hidden>
+
+<script>
+'use strict';
+const VERSION = '1.0.0';
+const RATE = 16000;
+
+/* ---------- small helpers ---------- */
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  if (props) for (const k in props) {
+    const v = props[k];
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n.textContent = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (v === true) n.setAttribute(k, '');
+    else if (v !== false && v != null) n.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null) n.append(c);
+  return n;
+}
+const $app = document.getElementById('app');
+function show(...nodes) { $app.replaceChildren(...nodes.flat().filter(Boolean)); window.scrollTo(0, 0); }
+function mmss(sec) { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return (h ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); }
+function clock(ts) { return new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
+function day(ts) { return new Date(ts).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); }
+const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+
+/* ---------- settings ---------- */
+const DEFAULTS = { quality: 'auto', engine: 'auto', keepAudio: false, keepDays: 30 };
+const S = Object.assign({}, DEFAULTS);
+try { Object.assign(S, JSON.parse(localStorage.getItem('minut3.settings') || '{}')); } catch (e) {}
+function saveSettings() { try { localStorage.setItem('minut3.settings', JSON.stringify(S)); } catch (e) {} }
+
+/* ---------- storage ---------- */
+const DB = (() => {
+  let p;
+  const open = () => p || (p = new Promise((res, rej) => {
+    const r = indexedDB.open('minut3', 1);
+    r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('notes', { keyPath: 'id' }); d.createObjectStore('chunks', { keyPath: ['noteId', 'seq'] }); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const tx = async (store, mode, fn) => { const d = await open(); return new Promise((res, rej) => { const t = d.transaction(store, mode); const rq = fn(t.objectStore(store)); t.oncomplete = () => res(rq && rq.result); t.onerror = t.onabort = () => rej(t.error); }); };
+  const forNote = (id) => IDBKeyRange.bound([id, 0], [id, Number.MAX_SAFE_INTEGER]);
+  return {
+    put: (s, v) => tx(s, 'readwrite', o => o.put(v)),
+    get: (s, k) => tx(s, 'readonly', o => o.get(k)),
+    del: (s, k) => tx(s, 'readwrite', o => o.delete(k)),
+    all: (s) => tx(s, 'readonly', o => o.getAll()),
+    chunks: (id) => tx('chunks', 'readonly', o => o.getAll(forNote(id))),
+    delChunks: (id) => tx('chunks', 'readwrite', o => o.delete(forNote(id))),
+    clear: (s) => tx(s, 'readwrite', o => o.clear()),
+  };
+})();
+const notes = new Map();
+async function saveNote(n) { notes.set(n.id, n); try { await DB.put('notes', n); } catch (e) { console.warn('save failed', e); } }
+async function deleteNote(id) { notes.delete(id); await DB.del('notes', id); await DB.delChunks(id); T.queue = T.queue.filter(q => q.noteId !== id); }
+
+/* ---------- transcript helpers ---------- */
+const JUNK = /^[\s\[\(]*(blank[_ ]audio|silence|music|inaudible|no speech)[\s\]\)]*\.?$/i;
+function addSegment(note, seg) { note.segments.push(seg); note.segments.sort((a, b) => a.at - b.at || a.seq - b.seq); }
+function transcriptText(note) {
+  return note.segments.map(s => s.gap ? '[' + s.text + ']' : (s.at != null && note.source !== 'paste' ? '[' + mmss(s.at) + '] ' : '') + s.text).join('\n');
+}
+const CONSENT_METHODS = {
+  aloud: 'told aloud at the start',
+  advance: 'told beforehand in the invite or by message',
+  written: 'agreed in writing',
+  solo: 'only my own voice was recorded',
+};
+function exportText(note) {
+  const c = note.consent || {};
+  return [
+    'Please turn this meeting transcript into:',
+    '1. A summary in five lines or fewer.',
+    '2. Decisions made.',
+    '3. Action items as a table: action, owner, due date. Leave owner or date blank if it was not said.',
+    '4. Open questions.',
+    'Use British English. Use only what is in the transcript. The transcript was made by speech recognition on my device, so names, figures and dates may be misheard: list any that look doubtful at the end instead of guessing.',
+    '',
+    'Meeting: ' + note.title,
+    'Date: ' + day(note.created) + ', ' + clock(note.created),
+    note.people ? 'People: ' + note.people : null,
+    note.durationSec ? 'Length: ' + mmss(note.durationSec) : null,
+    'Recording consent: confirmed at ' + clock(c.at || note.created) + ' (' + (CONSENT_METHODS[c.method] || 'confirmed') + ')',
+    '',
+    'Transcript:',
+    transcriptText(note) || '(no speech was transcribed)',
+  ].filter(l => l != null).join('\n');
+}
+function download(name, blob) {
+  const a = el('a', { href: URL.createObjectURL(blob), download: name });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function safeName(t) { return (t || 'meeting').replace(/[^\p{L}\p{N} _-]+/gu, '').trim().slice(0, 60) || 'meeting'; }
+
+/* ---------- transcriber (on-device speech model in a worker) ---------- */
+const T = {
+  worker: null, state: 'idle', pct: 0, device: '', error: '', queue: [], busy: false, waiting: new Map(), nextId: 1, loadWait: null, listeners: new Set(),
+  notify() { for (const f of this.listeners) { try { f(); } catch (e) {} } },
+  status() {
+    if (this.state === 'loading') return 'Getting the speech model' + (this.pct ? ' (' + this.pct + '%)' : '') + '. One-off download.';
+    if (this.state === 'failed') return 'Transcription is not working on this device (' + this.error.replace(/\.$/, '') + '). The audio is kept so you can try again.';
+    if (this.queue.length) return 'Transcribing on this device. ' + this.queue.length + (this.queue.length === 1 ? ' part' : ' parts') + ' to go.';
+    if (this.state === 'ready') return 'Transcribing on this device.';
+    return '';
+  },
+  plan() {
+    const quality = S.quality === 'auto' ? (isMobile ? 'quick' : 'better') : S.quality;
+    let devices = ['wasm'];
+    if (navigator.gpu && (S.engine === 'fast' || (S.engine === 'auto' && !isMobile))) devices = ['webgpu', 'wasm'];
+    return { quality, devices };
+  },
+  reset() { if (this.worker) this.worker.terminate(); this.worker = null; this.state = 'idle'; this.loadWait = null; this.pct = 0; for (const w of this.waiting.values()) w.rej(new Error('restarted')); this.waiting.clear(); },
+  ensure() {
+    if (this.state === 'ready') return Promise.resolve();
+    if (this.loadWait) return this.loadWait;
+    this.state = 'loading'; this.error = ''; this.pct = 0; this.notify();
+    this.loadWait = new Promise((res, rej) => {
+      let w;
+      try { w = new Worker('worker.js', { type: 'module' }); } catch (e) { rej(e); return; }
+      this.worker = w;
+      w.onerror = (e) => { rej(new Error(e.message || 'The speech worker could not start.')); };
+      w.onmessage = (ev) => {
+        const m = ev.data;
+        if (m.type === 'progress') { this.pct = m.pct; this.notify(); }
+        else if (m.type === 'ready') { this.state = 'ready'; this.device = m.device; this.notify(); res(); }
+        else if (m.type === 'result') { const p = this.waiting.get(m.id); if (p) { this.waiting.delete(m.id); p.res(m); } }
+        else if (m.type === 'error') {
+          if (m.stage === 'load') rej(new Error(m.message));
+          else { const p = this.waiting.get(m.id); if (p) { this.waiting.delete(m.id); p.rej(new Error(m.message)); } }
+        }
+      };
+      const plan = this.plan();
+      w.postMessage({ type: 'load', quality: plan.quality, devices: plan.devices });
+    }).catch((e) => {
+      this.state = 'failed'; this.error = String(e.message || e).slice(0, 160); this.loadWait = null;
+      if (this.worker) { this.worker.terminate(); this.worker = null; }
+      this.notify(); throw e;
+    });
+    return this.loadWait;
+  },
+  run(f32) {
+    return new Promise((res, rej) => { const id = this.nextId++; this.waiting.set(id, { res, rej }); this.worker.postMessage({ type: 'run', id, pcm: f32 }, [f32.buffer]); });
+  },
+  enqueue(noteId, seq) { this.queue.push({ noteId, seq, tries: 0 }); this.notify(); this.pump(); },
+  async pump() {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      while (this.queue.length) {
+        await this.ensure();
+        const item = this.queue[0];
+        const note = notes.get(item.noteId);
+        const chunk = note ? await DB.get('chunks', [item.noteId, item.seq]) : null;
+        if (!chunk || chunk.done) { this.queue.shift(); continue; }
+        const i16 = new Int16Array(chunk.pcm);
+        const f32 = new Float32Array(i16.length);
+        for (let i = 0; i < i16.length; i++) f32[i] = i16[i] / 32768;
+        try {
+          const r = await this.run(f32);
+          if (r.text && !JUNK.test(r.text)) addSegment(note, { seq: item.seq, at: chunk.at, text: r.text });
+          note.partsDone = (note.partsDone || 0) + 1;
+          await saveNote(note);
+          if (S.keepAudio) { chunk.done = true; await DB.put('chunks', chunk); } else await DB.del('chunks', [item.noteId, item.seq]);
+          this.queue.shift();
+        } catch (e) {
+          item.tries++;
+          if (item.tries >= 2) { this.queue.shift(); note.partsFailed = (note.partsFailed || 0) + 1; await saveNote(note); }
+        }
+        this.notify();
+      }
+    } catch (e) { /* load failed: queue and audio are kept */ }
+    this.busy = false; this.notify();
+  },
+};
+async function pendingFor(id) { return (await DB.chunks(id)).filter(c => !c.done); }
+
+/* ---------- recording ---------- */
+const Rec = {
+  active: false, note: null, stream: null, ctx: null, node: null, src: null, sink: null,
+  buf: new Float32Array(RATE * 30), n: 0, seq: 0, total: 0, sumSq: 0, quiet: 0, level: 0,
+  rs: null, wake: null, wakeOk: false, hiddenAt: 0, onTick: null,
+  elapsed() { return this.total / RATE; },
+  async start(note) {
+    this.stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
+    const AC = window.AudioContext || window.webkitAudioContext;
+    this.ctx = new AC();
+    await this.ctx.audioWorklet.addModule('recorder-worklet.js');
+    if (this.ctx.state !== 'running') await this.ctx.resume();
+    this.src = this.ctx.createMediaStreamSource(this.stream);
+    this.node = new AudioWorkletNode(this.ctx, 'minut3-recorder');
+    this.sink = this.ctx.createGain(); this.sink.gain.value = 0;
+    this.src.connect(this.node); this.node.connect(this.sink); this.sink.connect(this.ctx.destination);
+    const ratio = this.ctx.sampleRate / RATE; let acc = 0, cnt = 0, pos = 0;
+    this.rs = (block) => {
+      let sq = 0, added = 0;
+      for (let i = 0; i < block.length; i++) {
+        acc += block[i]; cnt++; pos += 1;
+        if (pos >= ratio) { const v = acc / cnt; acc = 0; cnt = 0; pos -= ratio; if (this.n < this.buf.length) { this.buf[this.n++] = v; sq += v * v; added++; } }
+      }
+      return [sq, added];
+    };
+    this.node.port.onmessage = (ev) => this.feed(ev.data);
+    this.note = note; this.n = 0; this.seq = 0; this.total = 0; this.sumSq = 0; this.quiet = 0; this.active = true;
+    this.stream.getAudioTracks()[0].addEventListener('ended', () => { if (this.active) { this.mark('Recording stopped at ' + clock(Date.now()) + ': the microphone was taken away'); stopRecording(); } });
+    await this.lock();
+    T.ensure().then(() => T.pump()).catch(() => {});
+  },
+  async lock() {
+    this.wakeOk = false;
+    try { if ('wakeLock' in navigator) { this.wake = await navigator.wakeLock.request('screen'); this.wakeOk = true; this.wake.addEventListener('release', () => { this.wakeOk = false; if (this.onTick) this.onTick(); }); } } catch (e) {}
+  },
+  feed(block) {
+    if (!this.active) return;
+    const [sq, added] = this.rs(block);
+    if (!added) return;
+    this.total += added; this.sumSq += sq;
+    const rms = Math.sqrt(sq / added);
+    this.level = Math.min(1, rms * 9);
+    const avg = Math.sqrt(this.sumSq / Math.max(1, this.n));
+    this.quiet = rms < Math.max(0.004, avg * 0.35) ? this.quiet + 1 : 0;
+    if ((this.n >= RATE * 20 && this.quiet >= 3) || this.n >= RATE * 28) this.cut();
+  },
+  cut() {
+    const n = this.n; if (!n) return;
+    const rms = Math.sqrt(this.sumSq / n);
+    const at = (this.total - n) / RATE;
+    const i16 = new Int16Array(n);
+    for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, this.buf[i])); i16[i] = v < 0 ? v * 32768 : v * 32767; }
+    this.n = 0; this.sumSq = 0; this.quiet = 0;
+    if (rms < 0.0015 || n < RATE * 0.5) return; // silence or too short to hold words
+    const seq = this.seq++; const note = this.note;
+    note.parts = (note.parts || 0) + 1;
+    DB.put('chunks', { noteId: note.id, seq, at, pcm: i16.buffer }).then(() => T.enqueue(note.id, seq)).catch((e) => console.warn('chunk save failed', e));
+  },
+  mark(text) { addSegment(this.note, { seq: -1, at: this.elapsed(), text, gap: true }); saveNote(this.note); },
+  async stop() {
+    if (this.active) this.cut();
+    this.active = false;
+    try { this.node.port.onmessage = null; this.src.disconnect(); this.node.disconnect(); this.sink.disconnect(); } catch (e) {}
+    try { this.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+    try { await this.ctx.close(); } catch (e) {}
+    try { if (this.wake) await this.wake.release(); } catch (e) {}
+    this.wake = null; this.wakeOk = false;
+  },
+};
+document.addEventListener('visibilitychange', async () => {
+  if (!Rec.active) return;
+  if (document.hidden) { Rec.hiddenAt = Date.now(); }
+  else {
+    if (Rec.hiddenAt && Date.now() - Rec.hiddenAt > 1500) Rec.mark('Gap: recording may have paused from ' + clock(Rec.hiddenAt) + ' to ' + clock(Date.now()) + ' while the app was in the background');
+    Rec.hiddenAt = 0;
+    try { if (Rec.ctx.state !== 'running') await Rec.ctx.resume(); } catch (e) {}
+    await Rec.lock();
+    if (Rec.onTick) Rec.onTick();
+  }
+});
+window.addEventListener('beforeunload', (e) => { if (Rec.active) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- audio file helpers ---------- */
+function wavBlob(int16Arrays) {
+  let n = 0; for (const a of int16Arrays) n += a.length;
+  const b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, RATE, true); v.setUint32(28, RATE * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  let o = 44; for (const a of int16Arrays) { new Int16Array(b, o, a.length).set(a); o += a.length * 2; }
+  return new Blob([b], { type: 'audio/wav' });
+}
+async function decodeTo16k(arrayBuffer) {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AC();
+  let decoded;
+  try { decoded = await new Promise((res, rej) => { const p = ctx.decodeAudioData(arrayBuffer, res, rej); if (p && p.catch) p.catch(rej); }); }
+  finally { try { ctx.close(); } catch (e) {} }
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const off = new OAC(1, Math.max(1, Math.ceil(decoded.duration * RATE)), RATE);
+  const src = off.createBufferSource(); src.buffer = decoded; src.connect(off.destination); src.start();
+  const out = await off.startRendering();
+  return out.getChannelData(0);
+}
+async function storeAudioAsChunks(note, f32) {
+  const frame = Math.floor(RATE * 0.2);
+  let start = 0, seq = 0;
+  while (start < f32.length) {
+    let end = Math.min(f32.length, start + RATE * 28);
+    if (end < f32.length) {
+      let best = end, bestE = Infinity;
+      for (let p = start + RATE * 20; p + frame <= start + RATE * 28; p += frame) {
+        let e = 0; for (let i = p; i < p + frame; i++) e += f32[i] * f32[i];
+        if (e < bestE) { bestE = e; best = p + (frame >> 1); }
+      }
+      end = best;
+    }
+    let sq = 0; const i16 = new Int16Array(end - start);
+    for (let i = start; i < end; i++) { const v = Math.max(-1, Math.min(1, f32[i])); sq += v * v; i16[i - start] = v < 0 ? v * 32768 : v * 32767; }
+    if (Math.sqrt(sq / i16.length) >= 0.0015) { await DB.put('chunks', { noteId: note.id, seq, at: start / RATE, pcm: i16.buffer }); note.parts = (note.parts || 0) + 1; seq++; }
+    start = end;
+  }
+  note.durationSec = f32.length / RATE;
+  await saveNote(note);
+  for (let s = 0; s < seq; s++) T.queue.push({ noteId: note.id, seq: s, tries: 0 });
+  T.pump();
+}
+
+/* ---------- views ---------- */
+let stopView = null;
+function leaveView() { if (stopView) { stopView(); stopView = null; } }
+function newNote(meta, source) {
+  return { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: meta.title, people: meta.people, created: Date.now(), source, consent: { confirmed: true, method: meta.method, at: Date.now() }, segments: [], parts: 0, partsDone: 0, durationSec: 0 };
+}
+
+function viewHome() {
+  leaveView();
+  if (Rec.active) return viewRecording();
+  const list = [...notes.values()].sort((a, b) => b.created - a.created);
+  const kids = [];
+  if (isIOS && !standalone) kids.push(el('div', { class: 'banner' }, 'To install: tap the Share button in Safari, then "Add to Home Screen". Open Minut3 from the new icon.'));
+  kids.push(
+    el('h1', { text: 'New meeting' }),
+    el('button', { class: 'go', text: 'Start a recording', onclick: () => viewConsent('record') }),
+    el('div', { class: 'row' },
+      el('button', { text: 'Bring in a recording', onclick: () => viewConsent('import') }),
+      el('button', { text: 'Paste a transcript', onclick: () => viewConsent('paste') })),
+    el('h2', { text: 'Notes' }));
+  if (!list.length) kids.push(el('p', { class: 'soft', text: 'Nothing recorded yet.' }));
+  for (const n of list) kids.push(el('button', { class: 'note-item', onclick: () => viewNote(n.id) }, el('strong', { text: n.title }), el('span', { text: day(n.created) + (n.durationSec ? ' · ' + mmss(n.durationSec) : '') })));
+  kids.push(el('p', { class: 'soft small', text: S.keepDays > 0 ? 'Notes delete themselves after ' + S.keepDays + ' days. Change this in Settings.' : 'Notes are kept until you delete them.' }));
+  show(kids);
+}
+
+const sayLine = () => 'I\'d like to record this so my notes are accurate. It is transcribed on my phone' + (S.keepAudio ? '' : ', the audio is deleted afterwards') + ', and I use an AI tool to write up the notes. Is everyone happy with that?';
+function viewConsent(mode) {
+  leaveView();
+  const title = el('input', { type: 'text', id: 'f-title', placeholder: 'For example: Client catch-up', autocomplete: 'off' });
+  const people = el('input', { type: 'text', id: 'f-people', placeholder: 'Names or roles (optional)', autocomplete: 'off' });
+  const method = el('select', { id: 'f-method' }, Object.entries({ aloud: 'I told them aloud at the start', advance: 'They were told beforehand (invite or message)', written: 'They agreed in writing', solo: 'Only my own voice (dictating notes)' }).map(([v, t]) => el('option', { value: v, text: t })));
+  const box = el('input', { type: 'checkbox', id: 'f-ok' });
+  const go = el('button', { class: mode === 'record' ? 'go' : 'primary', disabled: true, text: mode === 'record' ? 'Start recording' : mode === 'import' ? 'Choose the audio file' : 'Continue' });
+  const err = el('p', { class: 'banner', hidden: true });
+  box.addEventListener('change', () => { go.disabled = !box.checked; });
+  go.addEventListener('click', async () => {
+    const meta = { title: title.value.trim() || 'Meeting, ' + day(Date.now()), people: people.value.trim(), method: method.value };
+    err.hidden = true;
+    if (mode === 'record') {
+      const note = newNote(meta, 'live');
+      go.disabled = true;
+      try { await Rec.start(note); await saveNote(note); viewRecording(); }
+      catch (e) { await Rec.stop(); go.disabled = false; err.hidden = false; err.textContent = e && e.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it for this site in your browser or phone settings, then try again.' : 'Could not start the microphone: ' + (e && e.message || e); }
+    } else if (mode === 'import') {
+      const pick = document.getElementById('filePick'); pick.value = '';
+      pick.onchange = async () => {
+        const f = pick.files && pick.files[0]; if (!f) return;
+        go.disabled = true; go.textContent = 'Reading the audio…';
+        try { const f32 = await decodeTo16k(await f.arrayBuffer()); const note = newNote(meta, 'import'); await saveNote(note); await storeAudioAsChunks(note, f32); viewNote(note.id); }
+        catch (e) { go.disabled = false; go.textContent = 'Choose the audio file'; err.hidden = false; err.textContent = 'That file could not be read as audio. Try an .m4a, .mp3 or .wav file.'; }
+      };
+      pick.click();
+    } else viewPaste(meta);
+  });
+  show(
+    el('h1', { text: mode === 'record' ? 'Before you record' : mode === 'import' ? 'Before you bring it in' : 'Before you paste' }),
+    el('label', { for: 'f-title', text: 'Meeting' }), title,
+    el('label', { for: 'f-people', text: 'Who is there' }), people,
+    el('label', { for: 'f-method', text: 'How do they know it is being recorded?' }), method,
+    el('p', { class: 'soft small', text: 'If you are telling them now, you could say:' }),
+    el('p', { class: 'say', text: sayLine() }),
+    el('label', { class: 'check', for: 'f-ok' }, box, el('span', { text: 'Everyone who can be heard knows this is being recorded and that the notes will be processed with AI. Nobody has said no.' })),
+    el('p', { class: 'soft small', text: 'Check that the client\'s NDA or the tender rules allow recording. Your answer here is saved with the note.' + (mode !== 'paste' ? ' The first transcription downloads a speech model (about 40 to 80 MB), so run the test in Settings on wifi first.' : '') }),
+    err, go,
+    el('button', { class: 'link', text: 'Cancel', onclick: viewHome }));
+}
+
+function renderTranscript(box, note, limit) {
+  const segs = limit ? note.segments.slice(-limit) : note.segments;
+  const nodes = segs.map(s => s.gap
+    ? el('div', { class: 'gap', text: s.text })
+    : el('div', null, note.source !== 'paste' && s.at != null ? el('span', { class: 't', text: mmss(s.at) }) : null, s.text));
+  box.replaceChildren(...nodes);
+}
+
+function viewRecording() {
+  leaveView();
+  const note = Rec.note;
+  const timer = el('div', { class: 'timer', text: '00:00' });
+  const bar = el('i');
+  const stay = el('p', { class: 'small soft' });
+  const status = el('p', { class: 'small soft' });
+  const box = el('div', { class: 'transcript', 'aria-label': 'Live transcript' });
+  let lastCount = -1;
+  const tick = () => {
+    const t = mmss(Rec.elapsed());
+    timer.textContent = t; document.getElementById('ptime').textContent = t;
+    bar.style.width = Math.round(Rec.level * 100) + '%';
+    stay.textContent = Rec.wakeOk ? 'The screen will stay on. Keep Minut3 open: recording stops if the phone locks or you switch apps.' : 'This device will not keep its screen on for Minut3. Set Auto-Lock to Never while you record, and keep Minut3 open.';
+    status.textContent = T.status();
+    if (note.segments.length !== lastCount) { lastCount = note.segments.length; renderTranscript(box, note, 40); if (!note.segments.length) box.textContent = 'Words appear here as they are transcribed.'; box.scrollTop = box.scrollHeight; }
+  };
+  const iv = setInterval(tick, 250); Rec.onTick = tick;
+  stopView = () => { clearInterval(iv); Rec.onTick = null; };
+  show(
+    el('h1', null, el('span', { class: 'dot' }), note.title),
+    timer, el('div', { class: 'meter', 'aria-hidden': 'true' }, bar), stay,
+    el('div', { class: 'row' },
+      el('button', { text: 'Pocket mode', onclick: pocketOn }),
+      el('button', { class: 'primary', text: 'Stop and save', onclick: stopRecording })),
+    status, box);
+  tick();
+}
+async function stopRecording() {
+  const note = Rec.note; if (!note) return;
+  pocketOff();
+  note.durationSec = Rec.elapsed();
+  await Rec.stop();
+  await saveNote(note);
+  viewNote(note.id);
+}
+
+/* pocket mode: black screen, recording continues, press and hold to return */
+const $pocket = document.getElementById('pocket'); let holdTimer = null;
+function pocketOn() { $pocket.classList.add('on'); document.getElementById('phint').textContent = 'Recording. Press and hold to return.'; }
+function pocketOff() { $pocket.classList.remove('on'); clearTimeout(holdTimer); }
+$pocket.addEventListener('pointerdown', (e) => { e.preventDefault(); document.getElementById('phint').textContent = 'Keep holding…'; holdTimer = setTimeout(pocketOff, 900); });
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $pocket.addEventListener(ev, () => { clearTimeout(holdTimer); document.getElementById('phint').textContent = 'Recording. Press and hold to return.'; });
+$pocket.addEventListener('contextmenu', (e) => e.preventDefault());
+
+function viewPaste(meta) {
+  const ta = el('textarea', { id: 'f-paste', placeholder: 'Paste the transcript here' });
+  show(el('h1', { text: meta.title }), el('label', { for: 'f-paste', text: 'Transcript' }), ta,
+    el('div', { class: 'row' },
+      el('button', { class: 'primary', text: 'Save', onclick: async () => { const text = ta.value.trim(); if (!text) { ta.focus(); return; } const note = newNote(meta, 'paste'); note.segments.push({ seq: 0, at: 0, text }); await saveNote(note); viewNote(note.id); } }),
+      el('button', { text: 'Cancel', onclick: viewHome })));
+}
+
+function viewNote(id) {
+  leaveView();
+  const note = notes.get(id); if (!note) return viewHome();
+  const box = el('div', { class: 'transcript full' });
+  const status = el('p', { class: 'small soft' });
+  const retry = el('button', { text: 'Transcribe the remaining audio', hidden: true, onclick: async () => { T.reset(); const left = await pendingFor(id); T.queue = T.queue.filter(q => q.noteId !== id).concat(left.map(c => ({ noteId: id, seq: c.seq, tries: 0 }))); T.pump(); refresh(); } });
+  const audioBtn = el('button', { text: 'Save the audio (WAV)', hidden: true, onclick: async () => { const cs = await DB.chunks(id); download(safeName(note.title) + '.wav', wavBlob(cs.map(c => new Int16Array(c.pcm)))); } });
+  const msg = el('p', { class: 'small', role: 'status' });
+  let lastSig = '';
+  const refresh = async () => {
+    const left = await pendingFor(id);
+    const all = left.length ? left.length : (await DB.chunks(id)).length;
+    const queued = T.queue.some(q => q.noteId === id);
+    const sig = note.segments.length + '|' + left.length + '|' + T.state + '|' + T.pct + '|' + queued;
+    if (sig === lastSig) return; lastSig = sig;
+    renderTranscript(box, note);
+    if (!note.segments.length) box.textContent = left.length ? (queued && T.state !== 'failed' ? 'Still transcribing.' : 'Not transcribed yet.') : 'No speech was transcribed.';
+    status.textContent = left.length ? (queued ? T.status() : left.length + (left.length === 1 ? ' part has' : ' parts have') + ' not been transcribed yet.' + (T.state === 'failed' ? ' ' + T.status() : '')) : (note.partsFailed ? note.partsFailed + ' part(s) could not be transcribed.' : '');
+    retry.hidden = !left.length || (queued && T.state !== 'failed');
+    audioBtn.hidden = !all;
+  };
+  const iv = setInterval(refresh, 700); T.listeners.add(refresh);
+  stopView = () => { clearInterval(iv); T.listeners.delete(refresh); };
+  const c = note.consent || {};
+  const share = async () => {
+    const text = exportText(note); msg.textContent = '';
+    try {
+      if (navigator.share) {
+        if (text.length > 30000 && navigator.canShare) { const file = new File([text], safeName(note.title) + '.txt', { type: 'text/plain' }); if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: note.title }); return; } }
+        await navigator.share({ title: note.title, text }); return;
+      }
+      await navigator.clipboard.writeText(text); msg.textContent = 'Copied. Paste it into a new Claude chat.';
+    } catch (e) { if (e && e.name === 'AbortError') return; try { await navigator.clipboard.writeText(text); msg.textContent = 'Copied. Paste it into a new Claude chat.'; } catch (e2) { msg.textContent = 'Sharing is blocked here. Use Download instead.'; } }
+  };
+  show(
+    el('h1', { text: note.title }),
+    el('dl', null,
+      el('dt', { text: 'When' }), el('dd', { text: day(note.created) + ', ' + clock(note.created) }),
+      note.durationSec ? [el('dt', { text: 'Length' }), el('dd', { text: mmss(note.durationSec) })] : null,
+      note.people ? [el('dt', { text: 'People' }), el('dd', { text: note.people })] : null,
+      el('dt', { text: 'Consent' }), el('dd', { text: 'Confirmed at ' + clock(c.at || note.created) + ': ' + (CONSENT_METHODS[c.method] || 'confirmed') })),
+    el('button', { class: 'go', text: navigator.share ? 'Send to Claude' : 'Copy for Claude', onclick: share }),
+    msg,
+    el('div', { class: 'row' },
+      el('button', { text: 'Copy', onclick: async () => { try { await navigator.clipboard.writeText(exportText(note)); msg.textContent = 'Copied.'; } catch (e) { msg.textContent = 'Copying is blocked here. Use Download instead.'; } } }),
+      el('button', { text: 'Download', onclick: () => download(safeName(note.title) + '.txt', new Blob([exportText(note)], { type: 'text/plain' })) })),
+    status, el('div', { class: 'row' }, retry, audioBtn),
+    box,
+    el('div', { class: 'row' },
+      el('button', { class: 'danger', text: 'Delete this note', onclick: async () => { if (confirm('Delete this note and any audio kept with it? This cannot be undone.')) { await deleteNote(id); viewHome(); } } }),
+      el('button', { text: 'Back', onclick: viewHome })));
+  refresh();
+}
+
+function viewSettings() {
+  leaveView();
+  if (Rec.active) return viewRecording();
+  const sel = (id, key, opts) => { const s = el('select', { id }, Object.entries(opts).map(([v, t]) => el('option', { value: v, text: t }))); s.value = String(S[key]); s.addEventListener('change', () => { S[key] = key === 'keepDays' ? Number(s.value) : s.value; saveSettings(); T.reset(); }); return s; };
+  const keep = el('input', { type: 'checkbox', id: 's-keep' }); keep.checked = !!S.keepAudio; keep.addEventListener('change', () => { S.keepAudio = keep.checked; saveSettings(); });
+  const out = el('p', { class: 'banner', role: 'status', hidden: true });
+  const test = el('button', { class: 'primary', text: 'Test transcription on this device', onclick: async () => {
+    test.disabled = true; out.hidden = false; out.textContent = 'Getting the speech model. This is a one-off download, so use wifi.';
+    const upd = () => { if (T.state === 'loading') out.textContent = T.status(); }; T.listeners.add(upd);
+    try {
+      const buf = await (await fetch('selftest.wav')).arrayBuffer(); const v = new DataView(buf);
+      let o = 12; while (o + 8 < buf.byteLength && !(v.getUint8(o) === 100 && v.getUint8(o + 1) === 97 && v.getUint8(o + 2) === 116 && v.getUint8(o + 3) === 97)) o += 8 + v.getUint32(o + 4, true);
+      const len = Math.min(v.getUint32(o + 4, true), buf.byteLength - o - 8) >> 1; const f32 = new Float32Array(len);
+      for (let i = 0; i < len; i++) f32[i] = v.getInt16(o + 8 + i * 2, true) / 32768;
+      const secs = len / RATE;
+      await T.ensure(); out.textContent = 'Model ready. Transcribing a ' + Math.round(secs) + '-second test clip…';
+      const r = await T.run(f32); const took = r.ms / 1000; const speed = secs / took;
+      out.textContent = 'Heard: "' + r.text + '". ' + Math.round(secs) + ' seconds of speech took ' + took.toFixed(1) + ' seconds (' + T.device + '). ' + (speed >= 1.5 ? 'Fast enough to transcribe while you record.' : speed >= 0.8 ? 'About real time: the transcript will lag in long meetings and catch up afterwards.' : 'Too slow to keep up live. Record here, then save the audio and bring it into Minut3 on the laptop.');
+    } catch (e) { out.textContent = 'The test failed: ' + String(e && e.message || e).slice(0, 200) + ' You can still record: the audio is kept, and you can save it and transcribe on another device.'; }
+    T.listeners.delete(upd); test.disabled = false;
+  } });
+  show(
+    el('h1', { text: 'Settings' }),
+    test, out,
+    el('label', { for: 's-quality', text: 'Speech model' }), sel('s-quality', 'quality', { auto: 'Automatic (quick on phones, better on laptops)', quick: 'Quick (about 40 MB)', better: 'Better (about 80 MB, slower)' }),
+    el('label', { for: 's-engine', text: 'Engine' }), sel('s-engine', 'engine', { auto: 'Automatic', compat: 'Compatible (slower, works everywhere)', fast: 'Fast (graphics chip, newer devices only)' }),
+    el('label', { for: 's-days', text: 'Delete notes after' }), sel('s-days', 'keepDays', { 7: '7 days', 30: '30 days', 90: '90 days', 0: 'Never (I will delete them myself)' }),
+    el('label', { class: 'check', for: 's-keep' }, keep, el('span', { text: 'Keep the audio after it has been transcribed. Leave this off unless you need the recording itself.' })),
+    el('h2', { text: 'Where your data goes' }),
+    el('p', { class: 'small', text: 'Recording and transcription happen on this device. Audio and notes are stored only in this browser on this device, and nothing is uploaded by Minut3. The speech model is downloaded once from Hugging Face and its engine from jsDelivr. A transcript leaves the device only when you send, copy or download it.' }),
+    el('p', { class: 'small', text: 'You are responsible for telling people they are being recorded and for following your clients\' confidentiality terms. Minut3 records your confirmation with each note. It is not legal advice.' }),
+    el('div', { class: 'row' },
+      el('button', { class: 'danger', text: 'Delete everything', onclick: async () => { if (confirm('Delete every note and all audio on this device? This cannot be undone.')) { T.queue = []; await DB.clear('notes'); await DB.clear('chunks'); notes.clear(); viewHome(); } } }),
+      el('button', { text: 'Back', onclick: viewHome })),
+    el('p', { class: 'soft small', text: 'Minut3 version ' + VERSION }));
+}
+
+/* ---------- boot ---------- */
+document.getElementById('homeBtn').addEventListener('click', () => { if (Rec.active) viewRecording(); else viewHome(); });
+document.getElementById('settingsBtn').addEventListener('click', viewSettings);
+(async function boot() {
+  try {
+    for (const n of await DB.all('notes')) notes.set(n.id, n);
+    if (S.keepDays > 0) { const cut = Date.now() - S.keepDays * 86400000; for (const n of [...notes.values()]) if (n.created < cut) await deleteNote(n.id); }
+  } catch (e) { console.warn('storage unavailable', e); }
+  viewHome();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
